@@ -82,7 +82,10 @@ export function renderConsoleSummary(reports: ReadonlyArray<CoverageReport>): st
   const sep = '-'.repeat(header.length)
 
   const lines: string[] = []
-  lines.push('LSL coverage')
+  const hasSlua = reports.some((r) => r.language === 'slua')
+  const hasLsl = reports.some((r) => r.language !== 'slua')
+  const language = hasSlua ? (hasLsl ? 'LSL and SLua' : 'SLua') : 'LSL'
+  lines.push(`${language} coverage`)
   lines.push(sep)
   lines.push(header)
   lines.push(sep)

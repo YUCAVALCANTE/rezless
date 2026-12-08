@@ -113,6 +113,19 @@ describe('Istanbul writer', () => {
 })
 
 describe('Console summary writer', () => {
+  it('labels SLua-only reports using their language metadata', () => {
+    const report = { ...fixtureReport(), language: 'slua' as const }
+    expect(renderConsoleSummary([report]).split('\n')[0]).toBe('SLua coverage')
+  })
+
+  it('names both languages for mixed reports regardless of order', () => {
+    const lsl = fixtureReport()
+    const slua = { ...lsl, filename: '/tmp/y.luau', language: 'slua' as const }
+    for (const reports of [[lsl, slua], [slua, lsl]]) {
+      expect(renderConsoleSummary(reports).split('\n')[0]).toBe('LSL and SLua coverage')
+    }
+  })
+
   it('lists each file plus an "all files" total row', () => {
     const r = fixtureReport()
     const text = renderConsoleSummary([r])

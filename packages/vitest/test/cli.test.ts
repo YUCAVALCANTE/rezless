@@ -68,6 +68,7 @@ describe('rezless-coverage CLI', () => {
     expect(fs.readFileSync(path.join(lsl, 'lcov.info'), 'utf8')).not.toContain('b.luau')
     expect(fs.readFileSync(path.join(slua, 'lcov.info'), 'utf8')).toContain('b.luau')
     expect(out).toContain(`Wrote ${path.join(slua, 'lcov.info')}`)
+    expect(out).toContain('\nLSL and SLua coverage\n')
     // Dumps are consumed unless --keep-dumps.
     expect(fs.readdirSync(dumps)).toEqual([])
   })
@@ -88,7 +89,9 @@ describe('rezless-coverage CLI', () => {
     const lsl = path.join(dir, 'none-lsl')
     const slua = path.join(dir, 'some-slua')
     fs.writeFileSync(path.join(dumps, 'w.json'), JSON.stringify([sluaReport()]))
-    await runCli(['--dump-dir', dumps, '-o', lsl, '--slua-output', slua, '--silent'])
+    const out = await runCli(['--dump-dir', dumps, '-o', lsl, '--slua-output', slua])
+    expect(out).toContain('\nSLua coverage\n')
+    expect(out).not.toContain('LSL coverage')
     expect(fs.existsSync(lsl)).toBe(false)
     expect(fs.existsSync(path.join(slua, 'lcov.info'))).toBe(true)
   })
